@@ -53,13 +53,13 @@ Buat policy custom misalnya `S3BackupBucketRW-transfer-backup-app05-001`:
 ```
 
 ### 2.2 Buat IAM Group
-	•	Nama: S3BackupGroup
-	•	Attach policy di atas.
+- Nama: S3BackupGroup
+- Attach policy di atas.
 
 ### 2.3 Buat IAM User
-	•	Pilih Programmatic access.
-	•	Masukkan user ke S3BackupGroup.
-	•	Catat Access key ID dan Secret access key.
+- Pilih Programmatic access.
+- Masukkan user ke S3BackupGroup.
+- Catat Access key ID dan Secret access key.
 
 ⸻
 
@@ -68,13 +68,14 @@ Buat policy custom misalnya `S3BackupBucketRW-transfer-backup-app05-001`:
 ### 3.1 Clone / simpan script
 
 File utama:
-	•	sync-folder-to-s3.js → untuk upstream (local → S3)
-	•	s3-downstream.js → untuk downstream (S3 → local)
+- upstream.js → untuk upstream (local → S3)
+- dnstream.js → untuk downstream (S3 → local)
 
 ### 3.2 Install dependensi
-
+```
 npm init -y
 npm i @aws-sdk/client-s3 @aws-sdk/lib-storage dotenv mime-types
+```
 
 ### 3.3 Buat .env
 
@@ -101,8 +102,8 @@ TARGET_DIR=E:\restore_target
 ### 4.1 Upstream (local → S3)
 
 Upload seluruh isi folder SOURCE_DIR ke bucket.
-	•	copy: hanya copy ke S3.
-	•	move: upload ke S3 lalu hapus file lokal.
+- copy: hanya copy ke S3.
+- move: upload ke S3 lalu hapus file lokal.
 
 ```
 # copy (default)
@@ -113,15 +114,14 @@ node sync-folder-to-s3.js move
 ```
 
 Contoh hasil:
-	•	File lokal: E:\sqldata\m\foo.bak
-	•	Key S3: backups/e/sqldata/m/foo.bak (prefix backups + path absolut lokal)
-
+- File lokal: E:\sqldata\m\foo.bak
+- Key S3: backups/e/sqldata/m/foo.bak (prefix backups + path absolut lokal)
 
 ### 4.2 Downstream (S3 → local)
 
 Download semua objek dari bucket ke folder TARGET_DIR.
-	•	copy: hanya copy dari S3.
-	•	move: download lalu hapus objek dari S3.
+- copy: hanya copy dari S3.
+- move: download lalu hapus objek dari S3.
 
 ```
 # copy
@@ -135,24 +135,24 @@ node s3-downstream.js copy backups/e/sqldata/m
 ```
 
 Contoh hasil:
-	•	Key S3: backups/e/sqldata/m/foo.bak
-	•	File lokal: E:\restore_target\e\sqldata\m\foo.bak
+- Key S3: backups/e/sqldata/m/foo.bak
+- File lokal: E:\restore_target\e\sqldata\m\foo.bak
 
 ⸻
 
 ## 5. Catatan
-	•	Jika KEY_PREFIX kosong → artinya di root bucket (upstream: upload langsung ke root, downstream: ambil semua objek).
-	•	Semua file di-upload dengan metadata sha256 untuk verifikasi integritas saat download.
-	•	Gunakan mode move dengan hati-hati, karena akan menghapus file sumber setelah sukses transfer.
-	•	Untuk keamanan lebih baik, gunakan IAM User khusus atau IAM Role dengan policy terbatas ke bucket ini saja, bukan AmazonS3FullAccess.
+- Jika KEY_PREFIX kosong → artinya di root bucket (upstream: upload langsung ke root, downstream: ambil semua objek).
+- Semua file di-upload dengan metadata sha256 untuk verifikasi integritas saat download.
+- Gunakan mode move dengan hati-hati, karena akan menghapus file sumber setelah sukses transfer.
+- Untuk keamanan lebih baik, gunakan IAM User khusus atau IAM Role dengan policy terbatas ke bucket ini saja, bukan AmazonS3FullAccess.
 
 ⸻
 
 ## 6. Troubleshooting
-	•	Error: Could not load credentials
+- Error: Could not load credentials
 → Pastikan .env punya AWS_ACCESS_KEY_ID & AWS_SECRET_ACCESS_KEY, atau gunakan AWS_PROFILE.
-	•	Error region mismatch
+- Error region mismatch
 → Pastikan AWS_REGION sama dengan region bucket (aws s3api get-bucket-location --bucket <bucket>).
-	•	Upload lambat
+- Upload lambat
 → Atur CONCURRENCY di .env (misalnya CONCURRENCY=5).
 
