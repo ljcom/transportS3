@@ -1,0 +1,20 @@
+{
+  "name": "transports3",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "upload": "node upload.js",
+    "download": "node download.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.890.0",
+    "@aws-sdk/lib-storage": "^3.890.0",
+    "dotenv": "^17.2.2",
+    "mime-types": "^3.0.1"
+  }
+}
